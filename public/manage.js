@@ -190,7 +190,7 @@
   const userLink = (row) =>
     el("a", { href: `/users/${row.id}`, class: "manage-link", text: `${decodeHtml(row.name) || "(名前なし)"}  ID:${row.id}` });
 
-  let friendPage = 0;
+  let friendPage = 1;
   async function renderFriends() {
     const data = await api(`/api/community/friends?page=${friendPage}`);
     const status = el("p", { class: "manage-status", role: "status" });
@@ -237,8 +237,8 @@
       list.append(el("p", { class: "manage-status", text: "表示できるフレンドはいません。" }));
     }
     const pager = el("div", { class: "manage-row" },
-      btn("前へ", () => { friendPage = Math.max(0, friendPage - 1); openTab("friends"); }),
-      el("span", { class: "manage-status", text: `${friendPage + 1} ページ` }),
+      btn("前へ", () => { friendPage = Math.max(1, friendPage - 1); openTab("friends"); }),
+      el("span", { class: "manage-status", text: `${friendPage} ページ` }),
       btn("次へ", () => { friendPage += 1; openTab("friends"); }),
     );
     panel.replaceChildren(list, pager, status);

@@ -1081,8 +1081,7 @@ app.get("/api/community/timeline", async (req, res, next) => {
         : "community/timeline_MyList.php";
 
     const uiPage = parsePage(req.query.page, 1);
-    const upstreamPage =
-      type === "friends" ? (uiPage <= 1 ? 0 : uiPage) : Math.max(0, uiPage - 1);
+    const upstreamPage = Math.max(1, uiPage);
     const result = await postUpstream(
       session,
       endpoint,
