@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Himachat Unofficial Client</title>
+    <meta name="description" content="ヒマチャットの非公式クライアント。ヒマチャットのコミュニティ・ルームをブラウザから利用できます。" />
+    <meta name="theme-color" content="#0c0c0d" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kosugi+Maru&family=Lexend:wght@300;400;500&display=swap" />
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/site.css?v=11" />
+    <script src="/app.js?v=11" defer></script>
+    <script src="/fx.js" defer></script>
+  </head>
+  <body class="font-sans">
+    <div class="bg-fixed-layer" aria-hidden="true"></div>
+    <div class="bg-glow" aria-hidden="true"></div>
+    <div id="progress" aria-hidden="true"></div>
+    <main class="mx-auto my-5 w-[min(960px,calc(100%-2rem))] sm:my-10">
+      <header class="rv mb-8 flex items-center justify-between gap-4 border-b border-slate-200 pb-6 max-sm:flex-col max-sm:items-start">
+        <div class="flex flex-col gap-1.5">
+          <h1 class="title split m-0">Himachat Unofficial Client Public Test</h1>
+          <div id="community-account" class="flex items-center gap-2 text-xs text-slate-500" aria-live="polite" hidden></div>
+        </div>
+        <nav class="flex flex-wrap items-center gap-1.5" aria-label="ページ">
+          <button class="selected rounded-lg bg-cyan-700 px-3 py-2 text-sm text-white transition-colors" type="button" data-page="community-panel">
+            コミュニティ
+          </button>
+          <button class="rounded-lg bg-transparent px-3 py-2 text-sm text-slate-600 transition-colors hover:bg-slate-200" type="button" data-page="rooms-panel">ルーム</button>
+        </nav>
+      </header>
+
+      <section id="community-panel" class="rv mb-6 border-b border-slate-200 pb-5">
+        <div class="mb-3 flex items-center justify-between gap-4">
+          <div>
+            <h2 id="community-heading" class="m-0 text-xl font-semibold">コミュニティにログイン</h2>
+          </div>
+          <button id="community-logout" class="rounded-md border border-cyan-200 bg-white px-2.5 py-1 text-xs text-cyan-800 hover:bg-cyan-50 disabled:cursor-wait disabled:opacity-55" type="button" hidden>
+            ログアウト
+          </button>
+        </div>
+        <p id="community-status" class="mb-3 min-h-6 text-slate-600" role="status" aria-live="polite">
+          ログイン状態を確認しています…
+        </p>
+        <form id="login-form" class="grid grid-cols-1 items-end gap-3 sm:grid-cols-2" hidden>
+          <label class="grid gap-1.5 text-sm text-slate-600">
+            ログインID
+            <input
+              id="login-id"
+              name="username"
+              type="text"
+              autocomplete="username"
+              autocapitalize="none"
+              spellcheck="false"
+              required
+              class="min-h-10 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-500"
+            />
+          </label>
+          <label class="grid gap-1.5 text-sm text-slate-600">
+            パスワード
+            <input
+              id="login-password"
+              name="password"
+              type="password"
+              autocomplete="current-password"
+              required
+              class="min-h-10 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-500"
+            />
+          </label>
+          <aside class="login-notice" style="grid-column: 1 / -1" aria-labelledby="login-notice-title">
+            <h3 id="login-notice-title">【重要・必読】ログインに関する留意事項</h3>
+            <ul>
+              <li>本クライアントでは、ログインの際に入力されたIDとパスワードが、クライアント運営者のサーバーを経由してヒマチャットへ送信されます。そのため、普段使いしているアカウントでのログインは推奨しません。</li>
+              <li>アカウント認証情報を取得・収集することを目的としたものではありません。パスワードはヒマチャットでの認証にのみ使用し、一切保存いたしません。サーバーが保持するのはセッション情報のみで、最後の操作から15分で自動で破棄されます。</li>
+              <li>クライアント運営者は、ユーザーの要求に応じてソースコード(内部プログラム)を公開することをお約束します。また、ヒマチャット運営者からの要求があった場合、その要求に速やかに対応します。</li>
+              <li>ヒマチャット側には、接続元として次の情報が表示される場合があります。
+                <dl>
+                  <dt>IPアドレス</dt><dd>153.238.100.27(運営者のサーバー)</dd>
+                  <dt>端末</dt><dd>Komepiri's Himachat Unofficial Client / Node.js v26.13.0 / hc-client.komepiri.net</dd>
+                </dl>
+              </li>
+              <li id="login-notice-capacity" hidden></li>
+              <li>ご不安な場合は、ご利用をお控えください。詳しくは<a href="/faq.html" class="underline">よくある質問</a>をご覧ください。</li>
+              <li><strong>ログインをもって、<a href="/terms.html" class="underline">利用規約</a>に同意したものとみなします。</strong>ログインする前に、必ず内容をご確認ください。</li>
+              <li>その他、不明点等あればadmin(at)komepiri.net、またはコミュニティID 65101で受け付けます。</li>
+            </ul>
+          </aside>
+          <button id="login-submit" class="justify-self-start rounded-lg bg-cyan-700 px-4 py-2.5 text-white hover:bg-cyan-800 disabled:cursor-wait disabled:opacity-55" type="submit">ログイン</button>
+          <div class="login-badge" style="grid-column: 1 / -1">
+            <a href="https://技術者倫理.com" target="_blank" rel="noopener noreferrer"><img src="https://img.shields.io/badge/%E6%8A%80%E8%A1%93%E8%80%85%E5%80%AB%E7%90%86-%E9%81%B5%E5%AE%88%E6%B8%88%E3%81%BF-0a0a0a?style=for-the-badge&labelColor=ffffff" alt="技術者倫理 遵守済み" /></a>
+          </div>
+        </form>
+      </section>
+
+      <div id="community-layout" class="mb-8 grid gap-8 lg:grid-cols-[minmax(220px,0.78fr)_minmax(0,2fr)]" hidden>
+      <aside id="community-sidebar" class="grid content-start gap-8">
+      <section id="account-panel" class="rv min-w-0 border-b border-slate-200 pb-6 lg:border-b-0 lg:border-r lg:pb-0 lg:pr-6" aria-labelledby="account-heading" hidden>
+        <div class="mb-4 flex items-center justify-between gap-4">
+          <h2 id="account-heading" class="m-0 text-base font-semibold">自分のアカウント情報</h2>
+          <button id="account-refresh" class="rounded-md border border-cyan-200 bg-white px-2.5 py-1.5 text-xs text-cyan-800 hover:bg-cyan-50" type="button">
+            更新
+          </button>
+        </div>
+        <div id="account-info" class="break-words" aria-live="polite"></div>
+      </section>
+      <section id="notification-panel" class="rv min-w-0 border-b border-slate-200 pb-6 lg:border-b-0 lg:border-r lg:pr-6" aria-labelledby="notification-heading" hidden>
+        <div class="mb-3 flex items-center justify-between gap-3">
+          <h2 id="notification-heading" class="m-0 text-base font-semibold">あなたへの通知</h2>
+          <button id="notification-refresh" class="rounded-md border border-cyan-200 bg-white px-2.5 py-1 text-xs text-cyan-800 hover:bg-cyan-50 disabled:cursor-wait disabled:opacity-55" type="button">更新</button>
+        </div>
+        <p id="notification-status" class="mb-2 min-h-5 text-xs text-slate-500" role="status" aria-live="polite"></p>
+        <ul id="notifications" class="m-0 divide-y divide-slate-200 p-0"></ul>
+      </section>
+      </aside>
+
+      <section id="timeline-panel" class="rv min-w-0" aria-labelledby="timeline-heading" hidden>
+        <div class="mb-4 flex items-center justify-between gap-4">
+          <div>
+            <h2 id="timeline-heading" class="m-0 text-xl font-semibold">タイムライン</h2>
+          </div>
+          <label class="flex items-center gap-2 text-sm text-slate-600">
+            ページ
+            <input id="timeline-page" class="min-h-10 w-20 rounded-lg border border-slate-300 bg-white px-2 py-1.5" type="number" min="1" max="1000" value="1" />
+          </label>
+        </div>
+        <div class="mb-5 grid gap-2">
+          <span id="timeline-feed-label" class="text-xs text-slate-500">表示する投稿</span>
+          <div class="inline-flex justify-self-start gap-1 rounded-lg border border-slate-200 bg-slate-100 p-1" role="group" aria-labelledby="timeline-feed-label">
+            <button
+              class="selected rounded-lg bg-white px-4 py-2.5 text-cyan-900 shadow-sm transition-colors"
+              type="button"
+              data-timeline-type="friends"
+              aria-pressed="true"
+            >
+              フレンドと自分
+            </button>
+            <button
+              class="rounded-lg bg-transparent px-4 py-2.5 text-slate-600 transition-colors hover:bg-slate-200"
+              type="button"
+              data-timeline-type="world"
+              aria-pressed="false"
+            >
+              全員公開
+            </button>
+          </div>
+          <p id="timeline-feed-hint" class="m-0 text-sm text-slate-600" aria-live="polite">フレンドと自分の投稿を表示しています。</p>
+        </div>
+        <form id="timeline-compose" class="mb-5 grid gap-3 border-y border-slate-200 bg-slate-50 px-1 py-4">
+          <button id="compose-toggle" class="flex items-center justify-between gap-2 text-left" type="button" aria-expanded="true" aria-controls="compose-body">
+            <span>投稿を作成</span>
+            <span id="compose-toggle-mark" aria-hidden="true" class="text-sm text-slate-500">折りたたむ ▲</span>
+          </button>
+          <div id="compose-body" class="grid gap-3">
+          <div id="timeline-quote-selection" class="hidden items-center justify-between gap-3 border-l-2 border-cyan-500 bg-cyan-50 px-3 py-2 text-sm text-slate-700" aria-live="polite">
+            <span id="timeline-quote-label"></span>
+            <button id="timeline-quote-clear" class="shrink-0 text-xs text-rose-700 hover:underline" type="button">引用を解除</button>
+          </div>
+          <textarea
+            id="timeline-compose-text"
+            rows="4"
+            maxlength="5000"
+            placeholder="投稿入力欄"
+            required
+            class="w-full resize-y rounded-lg border border-slate-300 bg-white p-3 leading-relaxed text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-500"
+          ></textarea>
+          <label class="grid gap-1.5 text-sm text-slate-600">
+            画像を添付（JPG / PNG / GIF、最大20枚・1枚64MBまで）
+            <input
+              id="timeline-image-input"
+              type="file"
+              accept="image/jpeg,image/png,image/gif"
+              multiple
+              class="block w-full rounded-lg border border-slate-300 bg-white p-2 text-sm file:mr-3 file:rounded-md file:border-0 file:bg-cyan-50 file:px-3 file:py-1.5 file:font-medium file:text-cyan-800 hover:file:bg-cyan-100"
+            />
+          </label>
+          <div id="timeline-attachments" class="grid gap-2 sm:grid-cols-2" aria-live="polite"></div>
+          <div class="flex items-end justify-between gap-4 max-sm:flex-col max-sm:items-stretch">
+            <fieldset class="m-0 flex flex-wrap gap-3 border-0 p-0">
+              <legend class="mb-1 text-sm text-slate-600">公開範囲</legend>
+              <label class="inline-flex min-h-8 items-center gap-1.5 text-slate-700">
+                <input class="accent-cyan-700" type="radio" name="visibility" value="friends" checked />
+                フレンドのみ
+              </label>
+              <label class="inline-flex min-h-8 items-center gap-1.5 text-slate-700">
+                <input class="accent-cyan-700" type="radio" name="visibility" value="public" />
+                全員に公開
+              </label>
+            </fieldset>
+            <button id="timeline-submit" class="self-start rounded-lg bg-cyan-700 px-4 py-2.5 text-white hover:bg-cyan-800 disabled:cursor-wait disabled:opacity-55 sm:self-auto" type="submit">投稿する</button>
+          </div>
+          <p id="compose-status" class="m-0 min-h-5 text-sm text-slate-600" role="status" aria-live="polite"></p>
+          </div>
+        </form>
+        <p id="timeline-status" class="mb-3 min-h-5 text-sm text-slate-600" role="status" aria-live="polite"></p>
+        <div id="timeline-posts" class="grid gap-0" aria-live="polite"></div>
+      </section>
+      </div>
+      <section id="user-page" class="rv mb-8" aria-labelledby="user-page-heading" hidden>
+        <div class="mb-5 flex items-center justify-between gap-4 border-b border-slate-200 pb-3">
+          <button id="user-page-back" class="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 transition-colors hover:bg-slate-100" type="button">戻る</button>
+          <h2 id="user-page-heading" class="m-0 text-lg font-semibold">ユーザーページ</h2>
+          <span class="w-14"></span>
+        </div>
+        <p id="user-page-status" class="mb-3 min-h-5 text-sm text-slate-600" role="status" aria-live="polite"></p>
+        <div id="user-profile" class="mb-6"></div>
+        <h3 class="mb-2 text-base font-semibold">タイムライン</h3>
+        <div id="user-timeline" class="grid gap-0" aria-live="polite"></div>
+      </section>
+      <dialog id="timeline-detail" class="m-auto max-h-[85vh] w-[min(680px,calc(100%-2rem))] overflow-y-auto rounded-xl border border-slate-200 bg-slate-50 p-4 text-slate-900 shadow-2xl backdrop:bg-slate-950/50">
+        <div class="sticky -top-4 z-10 -mx-4 -mt-4 mb-4 flex items-center justify-between gap-4 border-b border-slate-200 bg-slate-50 px-4 py-3">
+          <h2 class="m-0 text-xl font-semibold">投稿詳細</h2>
+          <button id="timeline-detail-close" class="rounded-lg border border-cyan-200 bg-white px-4 py-2.5 text-cyan-800 hover:bg-cyan-50" type="button">
+            閉じる
+          </button>
+        </div>
+        <div id="timeline-detail-content" aria-live="polite"></div>
+      </dialog>
+
+      <section id="rooms-panel" class="rv" hidden>
+        <div class="mb-3 flex items-center justify-between gap-4">
+          <h2 id="rooms-heading" class="m-0 text-xl font-semibold">ユーザールーム</h2>
+          <button id="refresh" class="rounded-lg border border-cyan-200 bg-white px-4 py-2.5 text-cyan-800 hover:bg-cyan-50 disabled:cursor-wait disabled:opacity-55" type="button">更新</button>
+        </div>
+        <div id="room-browser">
+        <details id="chat-settings" class="mb-5 border-b border-slate-200 pb-4" open>
+          <summary class="cursor-pointer py-1 text-sm text-slate-600">チャット名・識別コード</summary>
+        <form id="room-name-form" class="mt-3 flex flex-wrap items-end gap-2">
+          <label class="grid gap-1 text-sm text-slate-600">
+            チャットでの名前（10文字まで）
+            <input id="room-name-input" type="text" maxlength="10" required class="min-h-10 rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-900" />
+          </label>
+          <button id="room-name-submit" class="rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-700 hover:bg-slate-100 disabled:cursor-wait disabled:opacity-55" type="submit">名前を変更</button>
+          <span id="room-name-status" class="text-sm text-slate-500" role="status" aria-live="polite"></span>
+        </form>
+        <div class="mt-3 flex flex-wrap items-end gap-2">
+          <div class="grid gap-1 text-sm text-slate-600">
+            識別コード
+            <code id="sikibetu-code" class="min-h-10 rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-900">—</code>
+          </div>
+          <button id="sikibetu-change" class="rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-700 hover:bg-slate-100 disabled:cursor-wait disabled:opacity-55" type="button">変更</button>
+          <span id="sikibetu-status" class="text-sm text-slate-500" role="status" aria-live="polite">発言者の識別に使われるコードです。変更するとヒマチャット側で新しく発行されます。</span>
+        </div>
+        </details>
+        <div class="mb-8 border-y border-slate-200 py-5">
+          <div id="room-status" class="mb-3 min-h-6 text-slate-600" role="status" aria-live="polite">
+            ルーム一覧は未取得です。
+          </div>
+          <div class="flex flex-wrap items-end gap-x-4 gap-y-3">
+            <label class="grid gap-1 text-sm text-slate-600 max-sm:basis-full">
+              <span>ルーム検索</span>
+              <input id="word" class="min-h-10 w-[min(270px,70vw)] rounded-lg border border-slate-300 bg-white px-2.5 py-2" type="search" maxlength="100" placeholder="ルーム名" />
+            </label>
+            <label class="inline-flex min-h-10 items-center gap-1.5"><input class="accent-cyan-700" id="muzin" type="checkbox" checked /> 無人</label>
+            <label class="inline-flex min-h-10 items-center gap-1.5"><input class="accent-cyan-700" id="kagituki" type="checkbox" checked /> 鍵付き</label>
+            <label class="inline-flex min-h-10 items-center gap-1.5"><input class="accent-cyan-700" id="kaiwa" type="checkbox" checked /> チャット</label>
+            <label class="inline-flex min-h-10 items-center gap-1.5"><input class="accent-cyan-700" id="tuuwa" type="checkbox" checked /> 通話</label>
+            <button id="search" class="rounded-lg bg-cyan-700 px-4 py-2.5 text-white hover:bg-cyan-800 disabled:cursor-wait disabled:opacity-55" type="button">検索</button>
+          </div>
+        </div>
+        <div class="mb-3 flex items-center justify-between gap-4">
+          <label class="flex items-center gap-2 text-sm text-slate-600">
+            ページ
+            <input id="page" class="min-h-10 w-20 rounded-lg border border-slate-300 bg-white px-2 py-1.5" type="number" min="1" max="1000" value="1" />
+          </label>
+        </div>
+        <div id="rooms" class="grid gap-3" aria-live="polite"></div>
+        </div>
+        <nav id="chat-session-tabs" class="my-4 flex flex-wrap gap-2 border-b border-slate-200 pb-3" aria-label="参加中のチャット" hidden></nav>
+        <section id="room-chat-view" class="mt-5" aria-labelledby="room-chat-heading" hidden>
+          <div class="mb-4 flex items-center justify-between gap-4 border-b border-slate-200 pb-3">
+            <div>
+              <h3 id="room-chat-heading" class="m-0 text-lg font-semibold"></h3>
+              <div id="room-chat-members" class="mb-0 mt-1 flex flex-wrap gap-2 text-sm text-slate-500"></div>
+            </div>
+            <div class="flex gap-2">
+              <button id="room-browser-open" class="rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-700 hover:bg-slate-100" type="button">ルーム一覧</button>
+              <button id="room-exit" class="rounded-lg border border-rose-200 px-3 py-2 text-sm text-rose-700 hover:bg-rose-50" type="button">退室</button>
+            </div>
+          </div>
+          <p id="room-chat-status" class="mb-3 min-h-5 text-sm text-slate-600" role="status" aria-live="polite"></p>
+          <div id="room-messages" class="mb-4 max-h-[55vh] min-h-40 overflow-y-auto border-y border-slate-200 px-1" aria-live="polite"></div>
+          <form id="room-chat-form" class="flex items-end gap-2">
+            <label class="grid min-w-0 flex-1 gap-1 text-sm text-slate-600">
+              発言（150文字まで）
+              <textarea id="room-chat-input" rows="2" maxlength="150" required class="w-full resize-y rounded-lg border border-slate-300 bg-white p-2.5 text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-500"></textarea>
+            </label>
+            <button id="room-chat-submit" class="rounded-lg bg-cyan-700 px-4 py-2.5 text-white hover:bg-cyan-800 disabled:cursor-wait disabled:opacity-55" type="submit">送信</button>
+          </form>
+          <form id="room-image-form" class="mt-3 flex flex-wrap items-end gap-2">
+            <label class="grid min-w-0 gap-1 text-sm text-slate-600">
+              画像（JPG、PNG、GIF／64MBまで）
+              <input id="room-image-input" type="file" accept="image/jpeg,image/png,image/gif" required class="max-w-full text-sm file:mr-3 file:rounded-md file:border-0 file:bg-slate-100 file:px-3 file:py-2 file:text-slate-700" />
+            </label>
+            <button id="room-image-submit" class="rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-700 hover:bg-slate-100 disabled:cursor-wait disabled:opacity-55" type="submit">画像を送信</button>
+          </form>
+        </section>
+        <section id="private-chat-view" class="mt-5" aria-labelledby="private-chat-heading" hidden>
+          <div class="mb-4 flex items-center justify-between gap-4 border-b border-slate-200 pb-3">
+            <h3 id="private-chat-heading" class="m-0 text-lg font-semibold"></h3>
+            <div class="flex gap-2">
+              <button id="private-room-browser-open" class="rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-700 hover:bg-slate-100" type="button">ルーム一覧</button>
+            </div>
+          </div>
+          <p id="private-chat-status" class="mb-3 min-h-5 text-sm text-slate-600" role="status" aria-live="polite"></p>
+          <div id="private-chat-messages" class="mb-4 max-h-[55vh] min-h-40 overflow-y-auto border-y border-slate-200 px-1" aria-live="polite"></div>
+          <form id="private-chat-form" class="flex items-end gap-2">
+            <label class="grid min-w-0 flex-1 gap-1 text-sm text-slate-600">
+              メッセージ（150文字まで）
+              <textarea id="private-chat-input" rows="2" maxlength="150" required class="w-full resize-y rounded-lg border border-slate-300 bg-white p-2.5 text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-500"></textarea>
+            </label>
+            <button id="private-chat-submit" class="rounded-lg bg-cyan-700 px-4 py-2.5 text-white hover:bg-cyan-800 disabled:cursor-wait disabled:opacity-55" type="submit">送信</button>
+          </form>
+          <form id="private-image-form" class="mt-3 flex flex-wrap items-end gap-2">
+            <label class="grid min-w-0 gap-1 text-sm text-slate-600">
+              画像（JPG、PNG、GIF／64MBまで）
+              <input id="private-image-input" type="file" accept="image/jpeg,image/png,image/gif" required class="max-w-full text-sm file:mr-3 file:rounded-md file:border-0 file:bg-slate-100 file:px-3 file:py-2 file:text-slate-700" />
+            </label>
+            <button id="private-image-submit" class="rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-700 hover:bg-slate-100 disabled:cursor-wait disabled:opacity-55" type="submit">画像を送信</button>
+          </form>
+        </section>
+      </section>
+      <dialog id="room-details" class="m-auto max-h-[85vh] w-[min(620px,calc(100%-2rem))] overflow-y-auto rounded-xl border border-slate-200 bg-slate-50 p-4 text-slate-900 shadow-2xl backdrop:bg-slate-950/50">
+        <div class="sticky -top-4 z-10 -mx-4 -mt-4 mb-4 flex items-center justify-between gap-4 border-b border-slate-200 bg-slate-50 px-4 py-3">
+          <h2 id="room-details-heading" class="m-0 text-lg font-semibold">ルーム詳細</h2>
+          <button id="room-details-close" class="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 hover:bg-slate-100" type="button">閉じる</button>
+        </div>
+        <p id="room-details-status" class="min-h-5 text-sm text-slate-600" role="status" aria-live="polite"></p>
+        <div id="room-details-content"></div>
+        <form id="room-entry-form" class="mt-4 grid gap-3" hidden>
+          <label id="room-key-label" class="grid gap-1 text-sm text-slate-600" hidden>
+            ルーム鍵
+            <input id="room-key" type="password" maxlength="50" autocomplete="off" class="min-h-10 rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-900" />
+          </label>
+          <button id="room-entry-submit" class="justify-self-start rounded-lg bg-cyan-700 px-4 py-2.5 text-white hover:bg-cyan-800 disabled:cursor-wait disabled:opacity-55" type="submit">入室する</button>
+        </form>
+      </dialog>
+      <footer class="mt-8 text-center text-xs text-slate-500">ヒマチャットの完全非公式クライアントです。ヒマチャット運営とは一切関係ありません。 Copyright 2026 Komepiri (mail: admin@komepiri.net)</footer>
+    </main>
+  <dialog id="captcha-dialog" class="captcha-dialog" aria-labelledby="captcha-title">
+  <form method="dialog">
+    <h2 id="captcha-title">画像認証</h2>
+    <p>ヒマチャットの仕様により、画像認証が必要です。画像に表示されている文字を入力してください。</p>
+    <img data-captcha-image alt="画像認証の画像" />
+    <input autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="16" aria-label="画像の文字" />
+    <p class="captcha-msg" data-captcha-message role="alert"></p>
+    <div class="captcha-actions">
+      <button type="submit" data-captcha-submit>認証する</button>
+      <button type="button" data-captcha-reload>画像を更新</button>
+      <button type="button" data-captcha-cancel>キャンセル</button>
+    </div>
+  </form>
+</dialog>
+<script src="/captcha.js?v=11"></script>
+<script src="/manage.js?v=11"></script>
+<script src="/sidebar.js?v=11"></script>
+</body>
+</html>

@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>よくある質問 | Himachat Unofficial Client</title>
+    <meta name="description" content="ヒマチャット非公式クライアントが中継サーバーを使う理由と、ログイン情報(IDとパスワード)の取り扱いについて。" />
+    <meta name="theme-color" content="#0c0c0d" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kosugi+Maru&family=Lexend:wght@300;400;500&display=swap" />
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/site.css" />
+    <style>
+      .faq { max-width: 40rem; margin: 0 auto; padding: 64px 24px 96px; }
+      .faq a { color: var(--sub); text-decoration: underline; }
+      .faq a:hover { color: var(--text); }
+      .faq .back { display: inline-block; margin-bottom: 28px; font-size: 13px; color: var(--dim); text-decoration: none; transition: transform .25s, color .2s; }
+      .faq .back:hover { transform: translateX(-4px); color: var(--text); }
+      .faq .lead { color: var(--sub); margin: 16px 0 0; }
+      .faq section { padding-top: 64px; }
+      .faq details { border-top: 1px solid var(--line); transition: transform .25s; }
+      .faq details:last-of-type { border-bottom: 1px solid var(--line); }
+      .faq summary { list-style: none; cursor: pointer; padding: 16px 28px 16px 0; font-size: 17px; position: relative; }
+      .faq summary::-webkit-details-marker { display: none; }
+      .faq summary::after { content: "+"; position: absolute; right: 4px; top: 14px; color: var(--dim); transition: transform .3s, color .2s; }
+      .faq details[open] summary::after { transform: rotate(45deg); color: var(--accent); }
+      .faq summary:hover { color: #fff; }
+      .faq .answer { padding: 0 0 20px; font-size: 14px; line-height: 1.9; color: var(--sub); }
+      .faq .answer p { margin: 0 0 10px; }
+      .faq .answer ul { margin: 0 0 10px; padding-left: 1.2em; list-style: disc; }
+      .faq .answer li + li { margin-top: 4px; }
+      .faq dl { display: grid; grid-template-columns: auto 1fr; gap: 2px 14px; margin: 0 0 10px; color: var(--dim); }
+      .faq dd { margin: 0; color: var(--sub); word-break: break-word; }
+      .faq .flow { margin: 4px 0 12px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; font-size: 13px; color: var(--sub); }
+      .faq .flow b { color: var(--text); font-weight: 400; }
+      .faq .flow .arrow { color: var(--accent); }
+      footer { text-align: center; font-size: 13px; color: var(--dim); padding: 0 0 40px; }
+    </style>
+  </head>
+  <body class="font-sans">
+    <div class="bg-fixed-layer" aria-hidden="true"></div>
+    <div class="bg-glow" aria-hidden="true"></div>
+    <div id="progress" aria-hidden="true"></div>
+
+    <main class="faq">
+      <a class="back rv" href="/">← クライアントに戻る</a>
+      <header class="rv">
+        <h1 class="title split m-0">よくありそうな質問</h1>
+        <p class="lead">よくありそうな質問を何個か並べてみました。</p>
+      </header>
+
+      <section class="rv" aria-labelledby="h-why">
+        <h2 id="h-why" class="m-0 mb-4">このクライアントについて</h2>
+        <details>
+          <summary>そもそもこれはなんですか？</summary>
+          <div class="answer">
+            <p>ヒマチャットを別の画面から使えるようにした、個人制作の<strong>非公式</strong>クライアントです。ヒマチャット運営とは一切関係なく、公式のサービスでもありません。</p>
+            <p>11月25日のアップデートでデザインの大規模変更により、使いづらさを感じたため、このクライアントを制作しました。</p>
+          </div>
+        </details>
+        <details>
+          <summary>クライアントとはなに？</summary>
+          <div class="answer">
+            <p>「クライアント」は、あるサービスを使うための<strong>入り口になるアプリや画面</strong>のことです。</p>
+            <p>たとえばメールなら、Gmailの公式アプリのほかに、別の会社が作ったメールアプリでも、同じGmailのメールを読み書きできます。このときの「別のメールアプリ」にあたるのが、クライアントです。</p>
+            <p>ヒマチャットでいうと、公式サイトの画面が公式の入り口で、個人が別に作った入り口が「<strong>非公式クライアント</strong>」です。アカウントや投稿、ルームなどのデータは、これまで通りヒマチャットの側にあります。このクライアントは、それを別の画面から見たり、書き込んだりするための仕組みで、データがこちらへ移ることはありません。</p>
+          </div>
+        </details>
+        <details>
+          <summary>なぜ中継サーバーを経由する作りにしてるの？</summary>
+          <div class="answer">
+            <p>ブラウザだけでは、ヒマチャットに直接ログインして通信することができないためです。</p>
+            <p>ブラウザは、あるサイトのページから別のサイトへ通信して結果を読むことを、CORSという安全装置で制限しています。ヒマチャットはこれを許可していないため、このページのJavaScriptから直接ヒマチャットのAPIを呼んでも、応答を読み取れません(実際に試して確認しています)。</p>
+            <p>そこで、サーバーがユーザーの代わりにヒマチャットと通信し、その結果だけをブラウザに返す形にしています。</p>
+          </div>
+        </details>
+      </section>
+
+      <section class="rv" aria-labelledby="h-cred">
+        <h2 id="h-cred" class="m-0 mb-4">ログイン情報の取り扱い</h2>
+        <details open>
+          <summary>IDとパスワードは、どのような経路で通信されますか？</summary>
+          <div class="answer">
+            <div class="flow"><b>ブラウザ</b> <span class="arrow">→</span> <b>クライアントのサーバー</b> <span class="arrow">→</span> <b>ヒマチャット</b></div>
+            <p>ログインのとき、入力したIDとパスワードは、クライアントのサーバーを経由してヒマチャットへ送られます。サーバーは、それをヒマチャットへの認証リクエストに入れて転送するためだけに使います。</p>
+            <p>アカウント情報を取得・収集することを目的としたものでは決してありません。</p>
+          </div>
+        </details>
+        <details open>
+          <summary>パスワードの扱いはどうなっていますか？</summary>
+          <div class="answer">
+            <p>サーバーの内部プログラムは、次のように作られています。</p>
+            <ul>
+              <li>パスワードは、ログインの転送が終われば破棄され、どこにも残りません。</li>
+              <li>ファイルやデータベースへの書き込みは行っていません。</li>
+              <li>ログインに関する情報を、ログに出力していません(そもそもログは収集していません)。</li>
+            </ul>
+            <p>サーバーが保持するのは、ログインIDと、ヒマチャットが発行したセッション情報だけです。これらはサーバーのメモリ上にのみ置かれ、<strong>最後の操作から15分</strong>で破棄されます。再起動した場合も消えます。</p>
+          </div>
+        </details>
+        <details>
+          <summary>運営者が、パスワードを盗み取ることは可能なのでは？</summary>
+          <div class="answer">
+            <p>正直にお答えすると、中継サーバーという仕組み上、サーバーを管理する人は、技術的には通信の内容を見られる立場にあります。これは、どの中継型のサービスにも共通する点です。</p>
+            <p>(当時私はいませんでしたが)ヒマニティなどの悪質サービスの件もあったため、より警戒されると思われます。</p>
+            <p>そのため、無理にご利用いただく必要はありません。怪しいものはそもそも使わないというのも個人情報を守る上で大切なことですからね。</p>
+          </div>
+        </details>
+        <details>
+          <summary>ヒマチャット側のログイン履歴にはどのように表示されますか？</summary>
+          <div class="answer">
+            <p>ヒマチャット側のログイン履歴には、接続元として次の情報が表示される場合があります。</p>
+            <dl>
+              <dt>IPアドレス</dt><dd>153.238.100.27(運営者のサーバー)</dd>
+              <dt>端末</dt><dd>Komepiri's Himachat Unofficial Client / Node.js v26.13.0 / hc-client.komepiri.net</dd>
+            </dl>
+          </div>
+        </details>
+        <details>
+          <summary>不安な場合は、どうすればよいですか?</summary>
+          <div class="answer">
+            <ul>
+              <li>コミュニティにはログインせずに利用する(チャットルームの閲覧など)。</li>
+              <li>ご利用をお控えいただく。</li>
+            </ul>
+            <p>基本この2択しかするべきことはないです。</p>
+          </div>
+        </details>
+      </section>
+
+      <section class="rv" aria-labelledby="h-use">
+        <h2 id="h-use" class="m-0 mb-4">使い方に関すること</h2>
+        <details>
+          <summary>画像認証とかあるけどこれはなに？</summary>
+          <div class="answer">
+          <p>最近のアップデートのBOT対策として、ログイン時やチャットルームで画像認証が求められます。画像は利用者ご自身の画面に表示され、文字もご自身で入力していただきます。運営者のサーバーが画像を読み取ったり、自動で解いたりすることはありません。</p>
+          <p>認証状態を保つため、ブラウザに識別用のCookie(himachat_client_key、himachat_upstream_hkey)を最長180日間保存します。これらにIDやパスワードは含まれません。ブラウザのCookie削除でいつでも消せます。</p>
+          </div>
+        </details>
+        <details>
+          <summary>しばらく操作しないと、ログイン状態はどうなりますか？</summary>
+          <div class="answer">
+            <p>最後の操作から15分で自動的にログアウトします。タブを開いて使っている間は、自動で通信が続くため切れません。タブを閉じたまま15分以上たつと、再度ログインが必要になります。</p>
+          </div>
+        </details>
+        <details>
+          <summary>ヒマチャットに負荷をかけませんか?</summary>
+          <div class="answer">
+            <p>通常のブラウザ利用と同じ種類の通信のみを行います。通知の受信は、変化があるまで約24秒保留する方式で、短い間隔で繰り返しアクセスすることはありません。同時接続数の制限と、通信の間隔の下限も設けています。</p>
+          </div>
+        </details>
+      </section>
+    </main>
+
+    <footer>© 2026 Komepiri</footer>
+    <script src="/fx.js" defer></script>
+  </body>
+</html>
