@@ -11,8 +11,8 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kosugi+Maru&family=Lexend:wght@300;400;500&display=swap" />
     <link rel="stylesheet" href="/style.css" />
-    <link rel="stylesheet" href="/site.css?v=12" />
-    <script src="/app.js?v=12" defer></script>
+    <link rel="stylesheet" href="/site.css?v=13" />
+    <script src="/app.js?v=13" defer></script>
     <script src="/fx.js" defer></script>
   </head>
   <body class="font-sans">
@@ -73,9 +73,10 @@
           <aside class="login-notice" style="grid-column: 1 / -1" aria-labelledby="login-notice-title">
             <h3 id="login-notice-title">【重要・必読】ログインに関する留意事項</h3>
             <ul>
-              <li>本クライアントでは、ログインの際に入力されたIDとパスワードが、クライアント運営者のサーバーを経由してヒマチャットへ送信されます。そのため、普段使いしているアカウントでのログインは推奨しません。</li>
+              <li>本クライアントでは、ログインの際に入力されたIDとパスワードが、クライアント運営者のサーバーを経由してヒマチャットへ送信されます。</li>
               <li>アカウント認証情報を取得・収集することを目的としたものではありません。パスワードはヒマチャットでの認証にのみ使用し、一切保存いたしません。サーバーが保持するのはセッション情報のみで、最後の操作から15分で自動で破棄されます。</li>
-              <li>クライアント運営者は、ユーザーの要求に応じてソースコード(内部プログラム)を公開することをお約束します。また、ヒマチャット運営者からの要求があった場合、その要求に速やかに対応します。</li>
+              <li>ヒマチャット運営者から何らかの要求があった場合、その要求に速やかに対応します。</li>
+              <li>内部プログラムは<a href="https://github.com/komepiri/himachat-unofficial-client" target="_blank">GitHub</a>(komepiri/himachat-unofficial-client)で公開されています。
               <li>ヒマチャット側には、接続元として次の情報が表示される場合があります。
                 <dl>
                   <dt>IPアドレス</dt><dd>153.238.100.27(運営者のサーバー)</dd>
@@ -166,6 +167,7 @@
             required
             class="w-full resize-y rounded-lg border border-slate-300 bg-white p-3 leading-relaxed text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-500"
           ></textarea>
+          <input id="timeline-tags" type="text" autocomplete="off" placeholder="タグ（カンマ区切り・10個まで・全体公開のみ検索対象）" class="w-full rounded-lg border border-slate-300 bg-white p-2 text-sm text-slate-900" />
           <label class="grid gap-1.5 text-sm text-slate-600">
             画像を添付（JPG / PNG / GIF、最大20枚・1枚64MBまで）
             <input
@@ -353,8 +355,9 @@
     </div>
   </form>
 </dialog>
-<script src="/captcha.js?v=12"></script>
-<script src="/manage.js?v=12"></script>
-<script src="/sidebar.js?v=12"></script>
+<script src="/captcha.js?v=13"></script>
+<script src="/tags.js?v=13"></script>
+<script src="/manage.js?v=13"></script>
+<script src="/sidebar.js?v=13"></script>
 </body>
 </html>

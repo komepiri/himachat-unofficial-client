@@ -1045,6 +1045,9 @@ function serializeTimelinePost(post, fallbackId = "") {
     reactions: String(post.eene ?? ""),
     views: String(post.eturan ?? ""),
     images: extractTimelineImages(post.imgs),
+    tags: Array.isArray(post.tags)
+      ? post.tags.map((item) => String(item?.tag ?? "")).filter(Boolean).slice(0, 20)
+      : [],
     quoteId: /^[1-9]\d{0,14}$/.test(quoteId) ? quoteId : null,
   };
 }
@@ -1118,6 +1121,105 @@ app.get("/api/community/timeline", async (req, res, next) => {
     next(error);
   }
 });
+
+function parseTags(value) {
+  if (value === undefined) return [];
+  if (!Array.isArray(value) || value.length > 10) return null;
+  const tags = [];
+  for (const item of value) {
+    if (typeof item !== "string") return null;
+    const tag = item
+      .replace(/"/g, "”")
+      .replace(/'/g, "’")
+      .replace(/</g, "＜")
+      .replace(/>/g, "＞")
+      .replace(/!/g, "！")
+      .replace(/\?/g, "？")
+      .trim();
+    if (!tag) continue;
+    if (tag.length > 30) return null;
+    if (!tags.includes(tag)) tags.push(tag);
+  }
+  return tags;
+}
+
+const idList = (value) => {
+  if (value === undefined) return [];
+  if (!Array.isArray(value) || value.length > 50) return null;
+  return value.every((item) => /^[1-9]\d{0,14}$/.test(String(item))) ? value.map(String) : null;
+};
+
+communityRoute(
+  "get",
+  "/api/community/timeline/search",
+  "community/timeline_SerchTag.php",
+  (req) => {
+    const tag = typeof req.query.tag === "string" ? req.query.tag.trim() : "";
+    const page = Number(req.query.page ?? 1);
+    if (!tag || tag.length > 30) return null;
+    if (!Number.isInteger(page) || page < 1 || page > 1000) return null;
+    return { tag, page: String(page) };
+  },
+  (result) => ({ posts: (result.tls || []).map((post) => serializeTimelinePost(post)) }),
+);
+
+communityRoute("get", "/api/community/tags/history", "Tag_Rireki.php", () => ({}), (result) => ({
+  tags: (Array.isArray(result.tags) ? result.tags : [])
+    .sort((a, b) => Number(b?.utime || 0) - Number(a?.utime || 0))
+    .map((item) => String(item?.tag ?? ""))
+    .filter(Boolean)
+    .slice(0, 50),
+}));
+
+communityRoute("post", "/api/community/tags/history/delete", "Tag_RirekiDelete.php", (req) => {
+  const tag = typeof req.body?.tag === "string" ? req.body.tag.trim() : "";
+  return tag && tag.length <= 30 ? { tag } : null;
+});
+
+communityRoute(
+  "get",
+  "/api/community/timeline/:id/edit",
+  "community/timeline_Edit.php",
+  (req) => {
+    const tmlnid = targetId(req);
+    return tmlnid ? { tmlnid } : null;
+  },
+  (result) => {
+    const tl = result.tl || {};
+    return {
+      text: String(tl.naiyou ?? ""),
+      visibility: String(tl.hani ?? "0"),
+      quoteId: /^[1-9]\d{0,14}$/.test(String(tl.inyou ?? "")) ? String(tl.inyou) : "0",
+      images: (Array.isArray(tl.imgs) ? tl.imgs : [])
+        .map((img) => ({ id: String(img?.imgid ?? "") }))
+        .filter((img) => /^[1-9]\d{0,14}$/.test(img.id)),
+      movies: (Array.isArray(tl.mvs) ? tl.mvs : []).map((mv) => String(mv?.mvid ?? "")).filter((id) => /^[1-9]\d{0,14}$/.test(id)),
+      youtubes: (Array.isArray(tl.ytbs) ? tl.ytbs : []).map((yt) => String(yt?.yid ?? "")).filter((id) => /^[1-9]\d{0,14}$/.test(id)),
+      tags: (Array.isArray(tl.tags) ? tl.tags : []).map((item) => String(item?.tag ?? "")).filter(Boolean),
+    };
+  },
+);
+
+communityRoute(
+  "post",
+  "/api/community/timeline/:id/edit",
+  "community/timeline_Edited.php",
+  (req) => {
+    const tmlnid = targetId(req);
+    const b = req.body || {};
+    const text = typeof b.text === "string" ? b.text.trim() : "";
+    const hani = b.visibility === "public" ? "1" : b.visibility === "friends" ? "0" : null;
+    const inyou = /^(0|[1-9]\d{0,14})$/.test(String(b.quoteId ?? "0")) ? String(b.quoteId ?? "0") : null;
+    const tags = parseTags(b.tags);
+    const imgdel = idList(b.imgdel);
+    const mvdel = idList(b.mvdel);
+    const ytdel = idList(b.ytdel);
+    if (!tmlnid || !text || text.length > 5000 || hani === null || inyou === null) return null;
+    if ([tags, imgdel, mvdel, ytdel].includes(null)) return null;
+    return { tmlnid, fnaiyou: text, hani, inyou, imgdel, mvdel, ytdel, tags };
+  },
+  (result) => ({ id: String(result.tmlnid ?? "") }),
+);
 
 app.get("/api/community/timeline/:id", async (req, res, next) => {
   try {
@@ -1507,18 +1609,31 @@ app.post("/api/community/timeline", async (req, res, next) => {
       });
     }
 
+    const tags = parseTags(req.body?.tags);
+    if (tags === null) {
+      return res.status(400).json({
+        ok: false,
+        error: "タグは10個まで、1つ30文字以内で入力してください。",
+      });
+    }
+
     const result = await postUpstream(
       session,
-      "community/timeline_Toukou.php",
+      "community/timeline_Edited.php",
       {
         marumie: session.myid,
         mysession: session.mysession,
+        tmlnid: "0",
         fnaiyou: text,
         hani: visibility,
         inyou: quoteId,
         imgarray: imageIds,
         mvarray: [],
         youarray: [],
+        imgdel: [],
+        mvdel: [],
+        ytdel: [],
+        tags,
       },
     );
     if (result?.error !== 1) {

@@ -478,6 +478,7 @@ async function loadTimeline() {
     );
     appendQuotedTimelinePost(card, post);
     appendTimelineImages(card, post.images, "投稿画像");
+    if (post.tags?.length && window.HimaTags) card.append(window.HimaTags.chips(post.tags));
     const meta = [];
     if (post.replies) meta.push(`コメント ${post.replies}`);
     if (post.reactions) meta.push(`いいね ${post.reactions}`);
@@ -560,6 +561,14 @@ async function showTimelineDetail(postId) {
       );
       viewersButton.type = "button";
       viewersButton.dataset.viewersPostId = result.post.id;
+      const editButton = addText(
+        postFooter,
+        "button",
+        "編集",
+        "rounded-lg border border-slate-200 px-3 py-1.5 text-xs text-slate-700 transition-colors hover:bg-slate-100",
+      );
+      editButton.type = "button";
+      editButton.dataset.editPostId = result.post.id;
       const deleteButton = addText(
         postFooter,
         "button",
@@ -569,6 +578,7 @@ async function showTimelineDetail(postId) {
       deleteButton.type = "button";
       deleteButton.dataset.deletePostId = result.post.id;
     }
+    if (result.post.tags?.length && window.HimaTags) post.append(window.HimaTags.chips(result.post.tags));
     post.append(postFooter);
     const viewersList = document.createElement("div");
     viewersList.className = "mt-3";
@@ -976,6 +986,7 @@ timelineCompose.addEventListener("submit", async (event) => {
         text: timelineComposeText.value,
         imageIds: uploadedTimelineImages.map((image) => image.id),
         quoteId: selectedTimelineQuoteId || "0",
+        tags: window.HimaTags ? window.HimaTags.parse(document.querySelector("#timeline-tags")?.value) : [],
         visibility: timelineCompose.querySelector(
           'input[name="visibility"]:checked',
         ).value,
@@ -987,6 +998,8 @@ timelineCompose.addEventListener("submit", async (event) => {
     }
 
     timelineComposeText.value = "";
+    const tagInput = document.querySelector("#timeline-tags");
+    if (tagInput) tagInput.value = "";
     selectedTimelineQuoteId = null;
     timelineQuoteSelection.classList.add("hidden");
     timelineQuoteSelection.classList.remove("flex");
@@ -2383,3 +2396,5 @@ sikibetuChange.addEventListener("click", async () => {
   }
 });
 pollPrivateInbox();
+
+window.HimaApp = { showTimelineDetail, reload: () => loadTimeline() };
